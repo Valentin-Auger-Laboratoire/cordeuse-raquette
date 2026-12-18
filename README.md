@@ -1,76 +1,50 @@
-# Cordeuse de raquette : réducteur à vis sans fin et boucle d'effort
+# Racket stringing machine: worm gear reducer and force control loop
 
-🇫🇷 [Français](#français) · 🇬🇧 [English](#english)
+**Try the demo:** https://valentin-auger-laboratoire.github.io/portfolio/demos/cordeuse/
 
-**Essayer la démo :** https://valentin-auger-laboratoire.github.io/portfolio/demos/cordeuse/
+## The lab
+Engineering science lab, **CPGE TSI (French preparatory class), September 2024**, done on my own, on a force-controlled racket stringing machine.
 
----
+**Energy chain:** DC motor → worm → two 29-tooth wheels in parallel → 15-tooth pinions → large wheel → chain sprocket → chain → pusher → calibrated spring → carriage → string.
 
-## Français
+**Information chain:** a potentiometer measures the compression λ of the spring, which gives the tension T = K_r·λ. The board compares this tension with the set point and drives the motor through a chopper.
 
-### Le TP
-TP de sciences de l'ingénieur, **CPGE TSI, septembre 2024**, fait seul, sur une cordeuse de raquette asservie en effort.
+## My change
+The SolidWorks digital model of the geared motor is supplied with the bench. I reworked the **large wheel**: I revised its number of teeth so that the reduction ratio gives the required torque. The modified file was not kept. Photos of my screen remain:
 
-**Chaîne d'énergie :** moteur à courant continu → vis sans fin → deux roues de 29 dents en parallèle → pignons de 15 dents → grande roue → pignon de chaîne → chaîne → poussoir → ressort calibré → chariot → corde.
-
-**Chaîne d'information :** un potentiomètre mesure l'écrasement λ du ressort, ce qui donne la tension T = K_r·λ. La carte compare cette tension à la consigne et commande le moteur par un hacheur.
-
-### Ma modification
-La maquette numérique SolidWorks du moto-réducteur est fournie avec le banc. J'ai repris la **grande roue** : j'ai revu son nombre de dents pour que le rapport de réduction donne le couple voulu. Le fichier modifié n'a pas été conservé. Il reste les photos de mon écran :
-
-| Le réducteur | L'assemblage | La grande roue reprise |
+| The reducer | The assembly | The reworked large wheel |
 |---|---|---|
-| ![Vis sans fin et roues de 29 dents](images/reducteur-maquette.jpg) | ![Assemblage complet](images/assemblage-maquette.jpg) | ![Grande roue sélectionnée](images/roue-modifiee.jpg) |
+| ![Worm and 29-tooth wheels](images/reducteur-maquette.jpg) | ![Full assembly](images/assemblage-maquette.jpg) | ![Large wheel selected](images/roue-modifiee.jpg) |
 
-La grande roue a **environ 60 dents**, comptées sur la photo : 10 pas sur un secteur de 60°. Les autres nombres de dents (29 et 15) sont donnés par le banc. Rapport de réduction :
-- **avec une vis à 1 filet :** N = (29 / 1) × (60 / 15) = **116** ;
-- **avec une vis à 2 filets,** il serait moitié moindre.
+The large wheel has **about 60 teeth**, counted on the photo: 10 pitches over a 60° sector. The other tooth counts (29 and 15) are given by the bench. Reduction ratio:
+- **with a single-start worm:** N = (29 / 1) × (60 / 15) = **116**;
+- **with a two-start worm,** it would be half that.
 
-Le sujet du TP n'est pas publié.
+The lab handout is not published.
 
-### La démo (`demo/`)
-- **Réducteur animé :** une vis à 1 ou 2 filets, les deux étages identiques et la grande roue de Z dents.
-- **Vis sans fin :**
-  - angle d'hélice γ et angle de frottement φ ;
-  - rendement tan γ / tan(γ + φ) ;
-  - **irréversible si γ ≤ φ :** la corde reste tendue moteur coupé (vis à 1 filet). Avec 2 filets, elle se détend.
-- **Compromis selon le nombre de dents :** effort tenu au courant nominal contre vitesse de chaîne. Leur produit reste constant. Avec une roue de 30 dents, le moteur ne tient plus 250 N sans dépasser son courant nominal : c'est pour cela qu'il fallait revoir la roue.
-- **Boucle d'effort simulée** (pas de 0,1 ms) :
-  - correcteur proportionnel, saturation à ±12 V, mesure sur 10 bits ;
-  - écart final e = T·a/(1 + a), avec a = r·R/(N·η·k·Kp), car la vis adhère dès que le couple moteur ne suffit plus ;
-  - à l'arrêt, le correcteur proportionnel garde un courant Kp·e/R ;
-  - scénarios : appui sur le bouton, coupure de courant, retour du chariot.
+## The demo (`demo/`)
+- **Animated reducer:** a single- or two-start worm, the two identical stages and the large wheel with Z teeth.
+- **Worm gear:**
+  - lead angle γ and friction angle φ;
+  - efficiency tan γ / tan(γ + φ);
+  - **self-locking if γ ≤ φ:** the string stays tight with the motor off (single-start worm). With two starts, it slackens.
+- **Trade-off depending on the number of teeth:** force held at rated current versus chain speed. Their product stays constant. With a 30-tooth wheel, the motor can no longer hold 250 N without exceeding its rated current: this is why the wheel had to be revised.
+- **Simulated force loop** (0.1 ms step):
+  - proportional controller, saturation at ±12 V, 10-bit measurement;
+  - final error e = T·a/(1 + a), with a = r·R/(N·η·k·Kp), because the worm locks as soon as the motor torque is no longer sufficient;
+  - at standstill, the proportional controller keeps a current Kp·e/R;
+  - scenarios: pressing the button, power cut, carriage return.
 
-**Hypothèses** (valeurs non mesurées, réglables) :
-- moteur 12 V, R = 0,8 Ω, k = 0,03 V·s/rad, courant nominal 4 A ;
-- vis Ø 10 mm, module 0,8, frottement 0,1 ;
-- pignon de chaîne Ø 30 mm ;
-- ressort 10 N/mm, corde 2 N/mm ;
-- potentiomètre 30 mm.
+**Assumptions** (values not measured, adjustable):
+- 12 V motor, R = 0.8 Ω, k = 0.03 V·s/rad, rated current 4 A;
+- worm Ø 10 mm, module 0.8, friction 0.1;
+- chain sprocket Ø 30 mm;
+- spring 10 N/mm, string 2 N/mm;
+- 30 mm potentiometer.
 
 ```bash
 node demo/tests/test.js   # 70 tests
 ```
-
----
-
-## English
-
-### The lab
-Engineering science lab, **CPGE TSI, September 2024**, done on my own, on a force-controlled racket stringing machine.
-- **Energy chain:** a DC motor drives a worm, two 29-tooth wheels in parallel and their 15-tooth pinions, then the large wheel, the chain, a pusher and a calibrated spring. The spring pushes the carriage, which pulls the string.
-- **Information chain:** a potentiometer measures the spring compression, giving the tension T = K_r·λ.
-
-### My change
-On the supplied SolidWorks model I reworked the **large wheel** (about 60 teeth, counted on my photo) so that the reduction ratio (116 with a single-start worm) gives enough torque. The file was not kept; photos of my screen are above. The lab sheet is not published.
-
-### Demo (`demo/`)
-- Animated gearbox.
-- Worm efficiency and self-locking: with a single start the string stays tight when the power is cut.
-- Force / speed trade-off versus tooth count.
-- Simulated force loop with a proportional controller and its final error.
-- 70 tests.
-- Motor, spring, string and sprocket values are assumed and adjustable.
 
 ---
 
